@@ -587,10 +587,12 @@ echo 'ls ~/' `ls -lrt ~/`
  cd tools/ga-*
 # wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.merge/getacc.patch
 # patch -p1 < getacc.patch
- wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.merge/comex_mpi3.patch
- patch -p0 < comex_mpi3.patch
- wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.merge/delay_tcg.patch
- patch -p0 < delay_tcg.patch
+# wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.merge/comex_mpi3.patch
+# patch -p0 < comex_mpi3.patch
+# wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.merge/delay_tcg.patch
+# patch -p0 < delay_tcg.patch
+wget https://github.com/jeffhammond/ga/commit/abdb89c05b21e58b806bd200ba01edec0e1874b4.patch
+patch -p1 < abdb89c05b21e58b806bd200ba01edec0e1874b4.patch
  cd ../build
  make install
  cd ../..
