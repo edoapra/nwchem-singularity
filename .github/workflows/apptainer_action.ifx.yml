@@ -34,26 +34,25 @@ jobs:
         matrix:
           folder:
             - nwchem-dev.ompi41x.ifx
-          branch:
-            - ${{ inputs.branch }}
-            - hotfix/release-7-3-0
+          branch: ${{ fromJSON(inputs.branch && format('["{0}"]', inputs.branch) || '["", "hotfix/release-7-3-0"]') }}
           fc:
             - gfortran
           armci_network:
             - MPI-PR
           simint_maxam:
             - 7
-          include:
-            - folder: nwchem-dev.ompi41x.ifx
-              branch: ${{ inputs.branch }}
-              fc: ifx
-              armci_network: MPI-PR
-              simint_maxam: 5
-            - folder: nwchem-dev.ompi41x.ifx
-              branch: hotfix/release-7-3-0
-              fc: ifx
-              armci_network: MPI-PR
-              simint_maxam: 5
+          include: >-
+            ${{ fromJSON(
+              inputs.branch
+              && format(
+                '[{{"folder":"nwchem-dev.ompi41x.ifx","branch":"{0}","fc":"ifx","armci_network":"MPI-PR","simint_maxam":5}}]',
+                inputs.branch
+              )
+              || '[
+                {"folder":"nwchem-dev.ompi41x.ifx","branch":"","fc":"ifx","armci_network":"MPI-PR","simint_maxam":5},
+                {"folder":"nwchem-dev.ompi41x.ifx","branch":"hotfix/release-7-3-0","fc":"ifx","armci_network":"MPI-PR","simint_maxam":5}
+              ]'
+            ) }}
     env:
         FC: ${{ matrix.fc }}
         BRANCHM: ${{ matrix.branch }}
