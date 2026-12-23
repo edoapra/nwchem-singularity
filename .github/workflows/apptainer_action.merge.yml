@@ -555,6 +555,9 @@ jobs:
         if [[ -f ~/cache/simint_install/lib/libnwc_simint.a ]]; then \
         echo "simint cache present" ; \
         fi
+        if [[ -f ~/cache/libcint_install/lib/libcint.a ]]; then \
+        echo "libcint cache present" ; \
+        fi
         if [[ -f ~/cache/ubuntu_noble.sif ]]; then \
         cp ~/cache/ubuntu_noble.sif ${{ matrix.folder }}/. ; \
         fi
@@ -582,6 +585,8 @@ jobs:
         fetch-depth: 0
         path: nwchem
     - name: build an apptainer container
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         cd ${{ matrix.folder }}
         FI_PROVIDER=tcp \
@@ -592,7 +597,7 @@ jobs:
         USE_SYSV=${{ matrix.use_sysv }} USE_DFTD4=${{ matrix.use_dftd4}} \
         MPI_IMPL=${{ matrix.mpi_impl }} OMPI=${{ matrix.ompi }} UCX=${{ matrix.ucx }} OFI=${{ matrix.ofi }} PMIX=${{ matrix.pmix }} \
         FC=${{ matrix.fc }} BRANCH=${{ env.branch }} MYUSERNAME=${{ env.myusername }} ARMCI_NETWORK=${{ matrix.armci_network}} \
-        apptainer build --fakeroot   ${{ matrix.folder }}.simg Singularity
+        apptainer build --build-arg GH_TOKEN="$GH_TOKEN" --fakeroot   ${{ matrix.folder }}.simg Singularity
     - name: store cache
       run: |
         mkdir -p ~/cache || true
@@ -600,6 +605,7 @@ jobs:
         apptainer exec ${{ matrix.folder }}.simg rsync --exclude=.git -av  /opt/mpi ~/cache/.
         apptainer exec ${{ matrix.folder }}.simg cp -rv /nwchem/src/libext ~/cache/. ||true
         apptainer exec ${{ matrix.folder }}.simg rsync -av -L /nwchem/src/NWints/simint/libsimint_source/simint_install ~/cache/. ||true
+        apptainer exec ${{ matrix.folder }}.simg rsync -av -L /nwchem/src/NWints/libcint/libcint_source/libcint_install ~/cache/. ||true
         cp ubuntu_noble.sif ~/cache/.
         echo "cache stored"
         ls -l ~/cache

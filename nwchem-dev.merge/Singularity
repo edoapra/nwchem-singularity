@@ -1,7 +1,11 @@
 Bootstrap: localimage
-From: ubuntu_noble.sif
+From: ubuntu_{{ UBUNTU_VERSION }}.sif
 %labels
 MAINTAINER  Edoardo Apra <edoardo.apra@pnnl.gov>
+
+%arguments
+   UBUNTU_VERSION=noble
+   GH_TOKEN=
 
 %setup
     set -ex
@@ -35,16 +39,24 @@ MAINTAINER  Edoardo Apra <edoardo.apra@pnnl.gov>
      ls -la  ${CACHEDIR}/mpi/lib || true
      ls -la  ${CACHEDIR}/simint_install/lib/libnwc_simint.a || true
      ls -la  ${CACHEDIR}/simint_install/lib/libsimint.a ||true
+     ls -la  ${CACHEDIR}/libcint_install/lib/libcint.a ||true
      bash -c "if [ ! -z "${GITHUB_WORKSPACE}" ]; then mkdir -p ${SINGULARITY_ROOTFS}/nwchem/contrib; rsync -a ${GITHUB_WORKSPACE}/nwchem/src ${SINGULARITY_ROOTFS}/nwchem/. ; rsync -a ${GITHUB_WORKSPACE}/nwchem/contrib/getmem.nwchem ${SINGULARITY_ROOTFS}/nwchem/contrib/. ;rsync -a ${GITHUB_WORKSPACE}/nwchem/travis ${SINGULARITY_ROOTFS}/nwchem/. ; rsync -a ${GITHUB_WORKSPACE}/nwchem/.git ${SINGULARITY_ROOTFS}/nwchem/. ; fi"
      bash -c "if [[  -f ${CACHEDIR}/mpi/lib/libmpi.so ]]; then mkdir -p ${SINGULARITY_ROOTFS}/opt ;rsync -a ${CACHEDIR}/mpi ${SINGULARITY_ROOTFS}/opt/. ; echo ompi/ucx cache fetched ;fi"
      bash -c "if [[  -f ${CACHEDIR}/libext/lib/libnwc_openblas.a ]]; then rsync -a ${CACHEDIR}/libext/* ${SINGULARITY_ROOTFS}/nwchem/src/libext/. ; echo libext cache fetched ;fi"
      bash -c "if [[  -f ${CACHEDIR}/simint_install/lib/libsimint.a ]]; then rsync -av ${CACHEDIR}/simint_install ${SINGULARITY_ROOTFS}/nwchem/src/NWints/simint/libsimint_source/. ; ln -sf ${SINGULARITY_ROOTFS}/nwchem/src/NWints/simint/libsimint_source/simint_install  ${SINGULARITY_ROOTFS}/nwchem/src/NWints/simint/libsimint_source/simint_install;  ls -l ${SINGULARITY_ROOTFS}/nwchem/src/NWints/simint/libsimint_source/; echo simint cache fetched ;fi"
+     bash -c "if [[  -f ${CACHEDIR}/libcint_install/lib/libcint.a ]]; then rsync -av ${CACHEDIR}/libcint_install ${SINGULARITY_ROOTFS}/nwchem/src/NWints/libcint/libcint_source/. ; ln -sf ${SINGULARITY_ROOTFS}/nwchem/src/NWints/libcint/libcint_source/libcint_install  ${SINGULARITY_ROOTFS}/nwchem/src/NWints/libcint/libcint_source/libcint_install;  ls -l ${SINGULARITY_ROOTFS}/nwchem/src/NWints/libcint/libcint_source/; echo libcint cache fetched ;fi"
      set +ex
 ##%files
 ##    ${GITHUB_WORKSPACE}/nwchem nwchem
 
 %post
+#!/bin	/bash
+
+echo "$(readlink /proc/$$/exe) is the shell in use"
 set -ex
+echo "1 GH_TOKEN is" $(env|egrep -i GH_TOKEN )
+export GH_TOKEN="{{ GH_TOKEN }}"
+echo "2 GH_TOKEN is" $(env|egrep -i GH_TOKEN )
  export MPICH_AURORA="4.3.0" 
  export MPI_DIR=/opt/mpi
 # export PMIX="4.2.9" 
@@ -199,7 +211,8 @@ FI_LOG_LEVEL=info
 # :wget https://github.com/moparisthebest/static-curl/releases/download/v8.1.2/curl-amd64 -O /usr/bin/curl
  apt-get -y update 
 apt-get -y install -y wget curl
-wget https://raw.githubusercontent.com/vegardit/fast-apt-mirror.sh/refs/heads/dev/fast-apt-mirror.sh
+echo "GH_TOKEN is" $(env|egrep -i GH_TOKEN )
+wget --header "Authorization: Bearer $GH_TOKEN" -v -d https://raw.githubusercontent.com/vegardit/fast-apt-mirror.sh/refs/heads/dev/fast-apt-mirror.sh
 bash fast-apt-mirror.sh current
 chmod +x fast-apt-mirror.sh
 ./fast-apt-mirror.sh|| true
@@ -310,7 +323,7 @@ fi
 #installing xpmem
 echo 'ls -l /opt/mpi/lib/libxpmem.so' $(ls -l /opt/mpi/lib/libxpmem.so) || true
 if [ ! -f /opt/mpi/lib/libxpmem.so ]; then
-    wget --progress=dot:giga https://github.com/Cray-HPE/xpmem/tarball/master -O xpmem.tar.gz 
+    wget --header "Authorization: Bearer $GH_TOKEN" --progress=dot:giga https://github.com/Cray-HPE/xpmem/tarball/master -O xpmem.tar.gz 
     tar xzf xpmem.tar.gz 
     rm xpmem.tar.gz 
     cd Cray-HPE-xpmem* 
@@ -324,10 +337,10 @@ if [ $UCX != "N" ]; then
     echo 'ls -l /opt/mpi/lib/libuct.so' $(ls -l /opt/mpi/lib/libuct.so) || true 
     if [ ! -f /opt/mpi/lib/libuct.so ]; then  
 	$FC --version 
-	wget --progress=dot:giga  https://github.com/openucx/ucx/releases/download/$UCXVTAG/ucx-$UCX.tar.gz -O - | tar xzf - 
+	wget --header "Authorization: Bearer $GH_TOKEN" --progress=dot:giga  https://github.com/openucx/ucx/releases/download/$UCXVTAG/ucx-$UCX.tar.gz -O - | tar xzf - 
 	cd ucx-$UCX 
-	wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi41x.ifx/ucx_malloc.patch 
-	wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi5x/ucx1181_malloc.patch 
+	wget --header "Authorization: Bearer $GH_TOKEN" https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi41x.ifx/ucx_malloc.patch 
+	wget --header "Authorization: Bearer $GH_TOKEN" https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi5x/ucx1181_malloc.patch 
         export ucx_v1=$(echo $UCX | cut -d . -f1) 
         echo ucx_v1 is $ucx_v1
         export ucx_v2=$(echo $UCX | cut -d . -f2) 
@@ -387,13 +400,13 @@ if [ $OFI != "N" ]; then
 	else
 	    if [ ${OFI} = git ]; then
 		export COMMIT=c3420a7402a10f5fe3f475ac5eb39b3f2837f8d1
-		wget  --progress=dot:giga https://github.com/ofiwg/libfabric/archive/$COMMIT.tar.gz -O - | tar --no-same-owner xzf -
+		wget --header "Authorization: Bearer $GH_TOKEN" --progress=dot:giga https://github.com/ofiwg/libfabric/archive/$COMMIT.tar.gz -O - | tar --no-same-owner xzf -
 		ls -lrt 
 		mv libfabric-$COMMIT libfabric-git 
 		cd libfabric-git && sh autogen.sh;
 		apt-get install -y libconfig-dev libsensors-dev libuv1-dev libfuse-dev libyaml-dev libjson-c-dev libcurl4-openssl-dev  
 	    else
-		wget --progress=dot:giga  https://github.com/ofiwg/libfabric/releases/download/v$OFI/libfabric-$OFI.tar.bz2 -O - | tar --no-same-owner  -xjf -
+		wget --header "Authorization: Bearer $GH_TOKEN" --progress=dot:giga  https://github.com/ofiwg/libfabric/releases/download/v$OFI/libfabric-$OFI.tar.bz2 -O - | tar --no-same-owner  -xjf -
 		#	    export libfabric_options=' '
 	    fi 
 	    cd  $ORGPWD ; echo 'pwd ' $(pwd) ;ls -lrta 
@@ -412,7 +425,7 @@ echo ucx_or_ofi is $ucx_or_ofi
 cd $ORGPWD
 if [ $PMIX != "N" ]; then
     if [ ! -f /opt/mpi/lib/libpmix.so ]; then
-	wget https://github.com/openpmix/openpmix/releases/download/v${PMIX}/pmix-${PMIX}.tar.gz 
+	wget --header "Authorization: Bearer $GH_TOKEN" https://github.com/openpmix/openpmix/releases/download/v${PMIX}/pmix-${PMIX}.tar.gz 
 	tar xzf pmix-${PMIX}.tar.gz 
 	cd pmix-${PMIX} 
 	./configure --prefix=${MPI_DIR} || { echo "PMIX configuration Failure"; exit 1; }
@@ -475,7 +488,7 @@ if [ -n "${MPICH+1}" ]; then
 	wget  --progress=dot:giga https://www.mpich.org/static/downloads/${MPICH_VERSION}/mpich-${MPICH_VERSION}.tar.gz  -O - | tar xzf -   
 	cd $mpich_prefix
 	if [ "$mpich_major" -eq 3 ] || [ "$mpich_major" -eq 4 -a "$mpich_minor" -lt 3 ]; then
-	    wget https://raw.githubusercontent.com/pmodels/mpich/refs/tags/v4.3.2/src/pm/hydra/lib/tools/bootstrap/external/slurm_query_node_list.c 
+	    wget --header "Authorization: Bearer $GH_TOKEN" https://raw.githubusercontent.com/pmodels/mpich/refs/tags/v4.3.2/src/pm/hydra/lib/tools/bootstrap/external/slurm_query_node_list.c 
 	    if [ "$mpich_major" -eq 4 -a "$mpich_minor" -gt 0 ]; then
 		mv slurm_query_node_list.c src/pm/hydra/lib/tools/bootstrap/external/slurm_query_node_list.c
 	    else
@@ -556,11 +569,11 @@ export GENERATOR_PROCESSES=2
  bash -o pipefail -c "if [[ ! -f nwchem/src/GNUmakefile ]]; then git clone -b $BRANCH --depth 1  https://github.com/$MYUSERNAME/nwchem.git; fi" 
  cd nwchem 
  echo "output of git describe  --always " `git describe  --always` || true 
- wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi41x.ifx/largebasis.patch 
+ wget --header "Authorization: Bearer $GH_TOKEN" https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi41x.ifx/largebasis.patch 
  patch -p1 < largebasis.patch 
- wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi5x/okeep.patch 
+ wget --header "Authorization: Bearer $GH_TOKEN" https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi5x/okeep.patch 
  patch -p1 < okeep.patch
- wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.merge/elpa_nothreadingcheck.patch
+ wget --header "Authorization: Bearer $GH_TOKEN" https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.merge/elpa_nothreadingcheck.patch
  patch -p1 < elpa_nothreadingcheck.patch
  export NWCHEM_TOP=`pwd` 
  echo 'ls -lrta ' $(ls -lrta) 
@@ -585,18 +598,18 @@ echo 'ls ~/' `ls -lrt ~/`
  echo MAYBE_SYSVSHMEM is $M_S 
  make MAYBE_SYSVSHMEM=$M_S FC=$FC -j6 || { echo 'Compilation Failure'; exit 1; }
  #patch GA
- cd tools/ga-*
+# cd tools/ga-*
 # wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.merge/getacc.patch
 # patch -p1 < getacc.patch
 # wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.merge/comex_mpi3.patch
 # patch -p0 < comex_mpi3.patch
 # wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.merge/delay_tcg.patch
 # patch -p0 < delay_tcg.patch
-wget https://github.com/jeffhammond/ga/commit/abdb89c05b21e58b806bd200ba01edec0e1874b4.patch
-patch -p1 < abdb89c05b21e58b806bd200ba01edec0e1874b4.patch
- cd ../build
- make install
- cd ../..
+#wget --header "Authorization: Bearer $GH_TOKEN" https://github.com/jeffhammond/ga/commit/abdb89c05b21e58b806bd200ba01edec0e1874b4.patch
+#patch -p1 < abdb89c05b21e58b806bd200ba01edec0e1874b4.patch
+# cd ../build
+# make install
+# cd ../..
  #
  FC=$FC ../contrib/getmem.nwchem 2000   
  make FC=$FC install INSTALL_PREFIX=/opt/nwchem || { echo 'install Failure'; exit 1; }
