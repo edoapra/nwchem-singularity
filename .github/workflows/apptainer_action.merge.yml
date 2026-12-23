@@ -640,10 +640,11 @@ jobs:
         if [[ $MPI_IMPL == ompi ]] || [[ $PMIX != N ]]; then
         export OMPI_MCA_btl_vader_single_copy_mechanism=none
         export APPTAINERENV_OMPI_MCA_btl_vader_single_copy_mechanism=${OMPI_MCA_btl_vader_single_copy_mechanism}
-        export OMPI_MCA_smsc=^xpmem
+        export OMPI_MCA_smsc=^xpmem,knem
         export APPTAINERENV_OMPI_MCA_smsc=${OMPI_MCA_smsc}
         export OMPI_MCA_osc=^ucx
-        export MPIRUN_NPOPT="-x UCX_POSIX_USE_PROC_LINK=n -x UCX_TLS=tcp,self -x OMPI_MCA_btl_vader_single_copy_mechanism=none -x OMPI_MCA_smsc=^xpmem -x OMPI_MCA_osc=^ucx -n"
+        export APPTAINERENV_OMPI_MCA_osc=${OMPI_MCA_osc}
+        export MPIRUN_NPOPT="-x UCX_POSIX_USE_PROC_LINK=n -x UCX_TLS=tcp,self -x OMPI_MCA_btl_vader_single_copy_mechanism=none -x OMPI_MCA_smsc=^xpmem,knem -x OMPI_MCA_osc=^ucx -n"
         fi
         wget https://raw.githubusercontent.com/vegardit/fast-apt-mirror.sh/refs/heads/dev/fast-apt-mirror.sh
         chmod +x fast-apt-mirror.sh
@@ -684,10 +685,14 @@ jobs:
         export UCX_TLS=tcp,self
         export UCX_POSIX_USE_PROC_LINK=n
         export OMPI_MCA_btl_vader_single_copy_mechanism=none
+        export APPTAINERENV_OMPI_MCA_btl_vader_single_copy_mechanism=${OMPI_MCA_btl_vader_single_copy_mechanism}
+        export OMPI_MCA_smsc=^xpmem,knem
+        export APPTAINERENV_OMPI_MCA_smsc=${OMPI_MCA_smsc}
         export OMPI_MCA_osc=^ucx
+        export APPTAINERENV_OMPI_MCA_osc=${OMPI_MCA_osc}
         export PATH=/opt/mpi/bin:$PATH
         if [[ $MPI_IMPL == ompi ]]; then
-        export MPIRUN_NPOPT="-x UCX_POSIX_USE_PROC_LINK=n -x UCX_TLS=tcp,self -x OMPI_MCA_btl_vader_single_copy_mechanism=none -x OMPI_MCA_smsc=^xpmem -x OMPI_MCA_osc=^ucx -n"
+        export MPIRUN_NPOPT="-x UCX_POSIX_USE_PROC_LINK=n -x UCX_TLS=tcp,self -x OMPI_MCA_btl_vader_single_copy_mechanism=none -x OMPI_MCA_smsc=^xpmem,knem -x OMPI_MCA_osc=^ucx -n"
         fi
         if [[ $MPI_IMPL == mpich ]]; then
         export MPIRUN_PATH=/usr/bin/mpirun.mpich
