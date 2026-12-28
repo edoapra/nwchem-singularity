@@ -5,7 +5,7 @@ MAINTAINER  Edoardo Apra <edoardo.apra@pnnl.gov>
 
 %arguments
    UBUNTU_VERSION=jammy
-   GH_TOKEN=
+   GH_TOKEN=""
 
 %setup
     ls -la  ${GITHUB_WORKSPACE} \
@@ -41,6 +41,11 @@ set -ex
 echo "1 GH_TOKEN is" $(env|egrep -i GH_TOKEN )
 export GH_TOKEN="{{ GH_TOKEN }}"
 echo "2 GH_TOKEN is" $(env|egrep -i GH_TOKEN )
+if [ -n "$GH_TOKEN" ]; then
+   echo "GH_TOKEN is set; running authenticated request..."
+else
+   echo "GH_TOKEN is empty; falling back to unauthenticated clone..."
+fi
 export DEBIAN_FRONTEND=noninteractive \
 && export ompi=4.1.4\
 && export ompi_prefix=ompi-$ompi\
