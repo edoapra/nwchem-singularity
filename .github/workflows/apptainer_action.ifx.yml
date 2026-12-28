@@ -161,9 +161,11 @@ jobs:
         fetch-depth: 0
         path: nwchem
     - name: build an apptainer container
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         cd ${{ matrix.folder }}
-        FC=${{ matrix.fc }} SIMINT_MAXAM=${{ matrix.simint_maxam}} BRANCH=${{ env.branch}} MYUSERNAME=${{ env.myusername }} ARMCI_NETWORK=${{ matrix.armci_network}} MPI_IMPL=ompi  apptainer build --fakeroot ${{ matrix.folder }}.simg  Singularity
+        FC=${{ matrix.fc }} SIMINT_MAXAM=${{ matrix.simint_maxam}} BRANCH=${{ env.branch}} MYUSERNAME=${{ env.myusername }} ARMCI_NETWORK=${{ matrix.armci_network}} MPI_IMPL=ompi  apptainer build --build-arg GH_TOKEN="$GH_TOKEN" --fakeroot ${{ matrix.folder }}.simg  Singularity
     - name: check if the nwchem binary is present
       run: |
         cd ${{ matrix.folder }}

@@ -1,7 +1,11 @@
 Bootstrap: localimage
-From: ubuntu_jammy.sif
+From: ubuntu_{{ UBUNTU_VERSION }}.sif
 %labels
 MAINTAINER  Edoardo Apra <edoardo.apra@pnnl.gov>
+
+%arguments
+   UBUNTU_VERSION=jammy
+   GH_TOKEN=
 
 %setup
     ls -la  ${GITHUB_WORKSPACE} \
@@ -30,6 +34,9 @@ bsimint_source ; rsync -av ${CACHEDIR}/simint.l${SIMINT_MAXAM}_p${SIMINT_MAXAM}_
 
 %post
 #https://sylabs.io/guides/3.6/user-guide/mpi.html
+echo "1 GH_TOKEN is" $(env|egrep -i GH_TOKEN )
+export GH_TOKEN="{{ GH_TOKEN }}"
+echo "2 GH_TOKEN is" $(env|egrep -i GH_TOKEN )
 export DEBIAN_FRONTEND=noninteractive \
 && export ompi=4.1.4\
 && export ompi_prefix=ompi-$ompi\
@@ -57,7 +64,7 @@ export DEBIAN_FRONTEND=noninteractive \
 && pwd \
 && apt-get -y update \
 && apt-get -y install -y tzdata git moreutils  wget rsync  sudo ca-certificates \
-&& wget https://github.com/moparisthebest/static-curl/releases/download/v8.1.2/curl-amd64 -O /usr/bin/curl \
+&& wget --header "Authorization: Bearer $GH_TOKEN" https://github.com/moparisthebest/static-curl/releases/download/v8.1.2/curl-amd64 -O /usr/bin/curl \
 && chmod +x /usr/bin/curl \
 && echo ca_certificate=/etc/ssl/certs/ca-certificates.crt >  ~/.wgetrc \
 && echo        "cacert=/etc/ssl/certs/ca-certificates.crt" >> ~/.curlrc \
@@ -97,15 +104,15 @@ export DEBIAN_FRONTEND=noninteractive \
 && echo 'ls -l /opt/ompi/lib/libmpi.so' $(ls -l /opt/ompi/lib/libmpi.so) || true \
 && bash -o pipefail -c "if [[ ! -f /opt/ompi/lib/libmpi.so ]]; then  \
 $FC -v \
-&& wget --progress=dot:giga  https://github.com/openucx/ucx/releases/download/v$ucx/ucx-$ucx.tar.gz -O - | tar xzf - \
+&& wget --header 'Authorization: Bearer $GH_TOKEN' --progress=dot:giga  https://github.com/openucx/ucx/releases/download/v$ucx/ucx-$ucx.tar.gz -O - | tar xzf - \
 && cd ucx-$ucx \
-&& wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi41x.ifx/ucx_malloc.patch \
+&& wget --header 'Authorization: Bearer $GH_TOKEN' https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi41x.ifx/ucx_malloc.patch \
 && patch -p0 < ./ucx_malloc.patch \
 && mkdir build && cd build \
 && ../configure --prefix=$OMPI_DIR --disable-logging --disable-debug --disable-assertions --disable-params-check \
 && make -j4 && make install \
 && cd ../.. \
-&& wget --progress=dot:giga https://github.com/open-mpi/ompi/archive/v$ompi.tar.gz -O - | tar xzf -   \
+&& wget --header 'Authorization: Bearer $GH_TOKEN' --progress=dot:giga https://github.com/open-mpi/ompi/archive/v$ompi.tar.gz -O - | tar xzf -   \
 && cd $ompi_prefix                                                        && \
 ./autogen.pl                                                           && \
 ./configure  --prefix=$OMPI_DIR --with-ucx=$OMPI_DIR --enable-mca-no-build=btl-uct   \
@@ -161,7 +168,7 @@ fi	   \
 && echo "output of git describe  --always " `git describe  --always` || true \
 && pwd \
 && echo lsls $(ls -lart src) \
-&& wget https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi41x.ifx/largebasis.patch \
+&& wget --header "Authorization: Bearer $GH_TOKEN" https://raw.githubusercontent.com/edoapra/nwchem-singularity/master/nwchem-dev.ompi41x.ifx/largebasis.patch \
 && ls -l *patch \
 && patch -p1 < largebasis.patch \
 && export NWCHEM_TOP=`pwd` \
