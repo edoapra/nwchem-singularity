@@ -33,6 +33,10 @@ bsimint_source ; rsync -av ${CACHEDIR}/simint.l${SIMINT_MAXAM}_p${SIMINT_MAXAM}_
 ##    ${GITHUB_WORKSPACE}/nwchem nwchem
 
 %post
+#!/bin	/bash
+
+echo "$(readlink /proc/$$/exe) is the shell in use"
+set -ex
 #https://sylabs.io/guides/3.6/user-guide/mpi.html
 echo "1 GH_TOKEN is" $(env|egrep -i GH_TOKEN )
 export GH_TOKEN="{{ GH_TOKEN }}"
@@ -90,6 +94,7 @@ export DEBIAN_FRONTEND=noninteractive \
 && apt-get clean \
 && echo TTTTT \
 && df -h \
+&& echo check python3 on build_env.sh $(grep python3 ./nwchem/travis/build_env.sh) || true \
 && bash -o  pipefail -c  ./nwchem/travis/build_env.sh || true \
 && echo TTTTT \
 && echo "PATH" $PATH \
