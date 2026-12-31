@@ -206,8 +206,7 @@ jobs:
         ldd `which mpirun`
         export NWCHEM_EXECUTABLE="apptainer exec ${{ env.tag }}:latest nwchem"
         ./runtests.mpi.unix procs 2 dft_he2+
-        ./runtests.mpi.unix procs 2 h2o_opt || true
-        head -800 testoutputs/h2o_opt/h2o_opt.out
+        ./runtests.mpi.unix procs 2 h2o_opt 
     - name: Install Singularity CE
       env:
         SG_VER: 4.0.0
