@@ -264,7 +264,11 @@ export CHARMM_S=$NWCHEM_SHARE/data/charmm_s/
 export CHARMM_X=$NWCHEM_SHARE/data/charmm_x/
 export PATH=$PATH:/opt/nwchem/bin/
 export PATH=$OMPI_DIR/bin:$PATH
+if [ "$BRANCH" = "master" ]; then
 export NWCHEM_BASIS_LIBRARY=${NWCHEM_SHARE}//libraries/
+else
+export NWCHEM_BASIS_LIBRARY=${NWCHEM_SHARE}//libraries.bse/
+fi
 export NWCHEM_NWPW_LIBRARY=${NWCHEM_SHARE}//libraryps/
 export LD_LIBRARY_PATH=$OMPI_DIR/lib:$LD_LIBRARY_PATH
 #%runscript
